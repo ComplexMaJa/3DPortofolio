@@ -24,7 +24,7 @@
 }
 
 .effect.filter {
-  filter: blur(7px) contrast(100) blur(0);
+  filter: blur(6px) contrast(30);
   mix-blend-mode: var(--blend-nav);
 }
 
