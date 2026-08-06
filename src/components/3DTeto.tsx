@@ -156,22 +156,38 @@ class PreviewErrorBoundary extends Component<{ onReset: () => void; children: Re
 
 function SplineShowcase() {
   const [attempt, setAttempt] = useState(0)
+  const containerRef = useRef<HTMLElement>(null)
+  const [isInView, setIsInView] = useState(true)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting)
+      },
+      { threshold: 0.05 }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <section
+      ref={containerRef}
       className="pointer-events-none absolute right-0 top-1/2 z-0 -translate-y-1/2"
       aria-hidden
     >
       <PreviewErrorBoundary onReset={() => setAttempt((value) => value + 1)} key={attempt}>
         <div className="relative h-[min(80vh,700px)] w-[min(48vw,600px)] min-w-[280px]">
           <Canvas
+            frameloop={isInView ? 'always' : 'never'}
             className="pointer-events-none absolute inset-0 h-full w-full"
             camera={{ position: [0.1, 0.95, 4.2], fov: 50 }}
             dpr={[1, 1.5]}
             shadows
-            // frameloop="demand" can be toggled on for further savings
-            // when the model is fully loaded and idle animations aren't
-            // critical.
             onCreated={({ gl }: { gl: WebGLRenderer }) => {
               gl.setClearColor('#000000', 0)
             }}
