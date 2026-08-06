@@ -14,7 +14,7 @@ export interface GooeyNavProps {
   particleDistances?: [number, number];
   particleR?: number;
   timeVariance?: number;
-  colors?: number[];
+  colors?: (string | number)[];
   initialActiveIndex?: number;
 }
 
@@ -25,7 +25,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
   particleDistances = [90, 10],
   particleR = 100,
   timeVariance = 300,
-  colors = [1, 2, 3, 1, 2, 3, 1, 4],
+  colors = ['rgb(var(--color-primary))', 'rgb(var(--color-primary) / 0.8)', 'rgb(var(--color-primary) / 0.6)'],
   initialActiveIndex = -1,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -55,7 +55,15 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
       rotate: rotate > 0 ? (rotate + r / 20) * 10 : (rotate - r / 20) * 10
     };
   };
+  const particleTimeouts = useRef<number[]>([]);
+
+  const clearParticleTimeouts = useCallback(() => {
+    particleTimeouts.current.forEach(id => clearTimeout(id));
+    particleTimeouts.current = [];
+  }, []);
+
   const makeParticles = (element: HTMLElement) => {
+    clearParticleTimeouts();
     const d: [number, number] = particleDistances;
     const r = particleR;
     const bubbleTime = animationTime * 2 + timeVariance;
@@ -64,7 +72,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
       const t = animationTime * 2 + noise(timeVariance * 2);
       const p = createParticle(i, t, d, r);
       element.classList.remove('active');
-      setTimeout(() => {
+      const timer1 = window.setTimeout(() => {
         const particle = document.createElement('span');
         const point = document.createElement('span');
         particle.classList.add('particle');
@@ -74,7 +82,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
         particle.style.setProperty('--end-y', `${p.end[1]}px`);
         particle.style.setProperty('--time', `${p.time}ms`);
         particle.style.setProperty('--scale', `${p.scale}`);
-        particle.style.setProperty('--color', `var(--color-${p.color}, white)`);
+        particle.style.setProperty('--color', String(p.color));
         particle.style.setProperty('--rotate', `${p.rotate}deg`);
         point.classList.add('point');
         particle.appendChild(point);
@@ -82,7 +90,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
         requestAnimationFrame(() => {
           element.classList.add('active');
         });
-        setTimeout(() => {
+        const timer2 = window.setTimeout(() => {
           try {
             if (element && element.contains(particle)) {
               element.removeChild(particle);
@@ -91,7 +99,9 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
             // Particle already removed
           }
         }, t);
+        particleTimeouts.current.push(timer2);
       }, 30);
+      particleTimeouts.current.push(timer1);
     }
   };
   const hideEffect = () => {
@@ -122,7 +132,8 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
   const resolveAnchor = (index: number) =>
     navRef.current?.querySelectorAll('a')[index] as HTMLElement | undefined;
 
-  const clearParticles = () => {
+  const clearParticles = useCallback(() => {
+    clearParticleTimeouts();
     if (!filterRef.current) return;
     const particles = filterRef.current.querySelectorAll('.particle');
     particles.forEach(particle => {
@@ -134,7 +145,7 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
         // Particle already removed
       }
     });
-  };
+  }, [clearParticleTimeouts]);
 
   const updateActivationState = useCallback((anchor: HTMLElement, index: number, animateParticles: boolean) => {
     if (activeIndexRef.current !== index) {
@@ -142,9 +153,11 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
       setActiveIndex(index);
     }
     updateEffectPosition(anchor);
-    clearParticles();
-    if (animateParticles && filterRef.current) {
-      makeParticles(filterRef.current);
+    if (animateParticles) {
+      clearParticles();
+      if (filterRef.current) {
+        makeParticles(filterRef.current);
+      }
     }
     if (textRef.current) {
       textRef.current.classList.remove('active');
@@ -188,8 +201,12 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
       }
     });
     resizeObserver.observe(containerRef.current);
-    return () => resizeObserver.disconnect();
-  }, []);
+    return () => {
+      clearParticleTimeouts();
+      clearParticles();
+      resizeObserver.disconnect();
+    };
+  }, [clearParticleTimeouts, clearParticles]);
 
   useEffect(() => {
     const matchedIndex = items.findIndex(item => item.href === location.pathname);
@@ -201,6 +218,10 @@ const GooeyNav: React.FC<GooeyNavProps> = ({
     }
     const anchor = resolveAnchor(matchedIndex);
     if (!anchor) {
+      return;
+    }
+    if (matchedIndex === activeIndexRef.current) {
+      updateEffectPosition(anchor);
       return;
     }
     updateActivationState(anchor, matchedIndex, false);

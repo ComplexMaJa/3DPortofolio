@@ -64,18 +64,35 @@ const TetocatAvatar = memo(function TetocatAvatar() {
     const targetX = MathUtils.clamp(pointer.current.x, -1, 1)
     const targetY = MathUtils.clamp(pointer.current.y, -1, 1)
 
+    const targetRotY = targetX * 0.5
+    const targetRotX = -targetY * 0.5 + 0.15
+    const targetPosX = targetX * 0.08
+    const targetPosY = -0.7 + targetY * 0.08
+
+    const currentRotY = group.current.rotation.y
+    const currentRotX = group.current.rotation.x
+    const currentPosX = group.current.position.x
+    const currentPosY = group.current.position.y
+
+    // Skip matrix updates when pointer lerp is already settled
+    const isSettled =
+      Math.abs(targetRotY - currentRotY) < 0.0001 &&
+      Math.abs(targetRotX - currentRotX) < 0.0001 &&
+      Math.abs(targetPosX - currentPosX) < 0.0001 &&
+      Math.abs(targetPosY - currentPosY) < 0.0001
+
+    if (isSettled) return
+
     const available = state.viewport.height * 0.8
     const desiredScale = MathUtils.clamp(available / modelHeight, 0.8, 0.8)
     const nextScale = MathUtils.lerp(group.current.scale.x, desiredScale, 0.08)
     group.current.scale.setScalar(nextScale)
 
-    group.current.rotation.y = MathUtils.lerp(group.current.rotation.y, targetX * 0.5, 0.08)
-    group.current.rotation.x = MathUtils.lerp(group.current.rotation.x, -targetY * 0.5 + 0.15, 0.08)
+    group.current.rotation.y = MathUtils.lerp(currentRotY, targetRotY, 0.08)
+    group.current.rotation.x = MathUtils.lerp(currentRotX, targetRotX, 0.08)
 
-    const baseX = 0
-    const baseY = -0.7
-    group.current.position.x = MathUtils.lerp(group.current.position.x, baseX + targetX * 0.08, 0.08)
-    group.current.position.y = MathUtils.lerp(group.current.position.y, baseY + targetY * 0.08, 0.08)
+    group.current.position.x = MathUtils.lerp(currentPosX, targetPosX, 0.08)
+    group.current.position.y = MathUtils.lerp(currentPosY, targetPosY, 0.08)
   })
 
   return (
@@ -89,24 +106,8 @@ function SceneLights() {
   return (
     <>
       <ambientLight intensity={0.6} />
-      <directionalLight
-        position={[4, 6, 6]}
-        intensity={1.2}
-        castShadow
-        shadow-mapSize-width={512}
-        shadow-mapSize-height={512}
-        shadow-camera-near={0.5}
-        shadow-camera-far={14}
-      />
-      <spotLight
-        position={[-4, 5, 2]}
-        intensity={0.9}
-        angle={0.55}
-        penumbra={0.4}
-        castShadow
-        shadow-mapSize-width={512}
-        shadow-mapSize-height={1024}
-      />
+      <directionalLight position={[4, 6, 6]} intensity={1.2} />
+      <spotLight position={[-4, 5, 2]} intensity={0.9} angle={0.55} penumbra={0.4} />
       <ContactShadows position={[0, -0.55, 0]} opacity={0.35} scale={4.5} blur={2.8} far={3} />
       <Environment preset="city" />
     </>
@@ -155,22 +156,38 @@ class PreviewErrorBoundary extends Component<{ onReset: () => void; children: Re
 
 function SplineShowcase() {
   const [attempt, setAttempt] = useState(0)
+  const containerRef = useRef<HTMLElement>(null)
+  const [isInView, setIsInView] = useState(true)
+
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(entry.isIntersecting)
+      },
+      { threshold: 0.05 }
+    )
+
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <section
+      ref={containerRef}
       className="pointer-events-none absolute right-0 top-1/2 z-0 -translate-y-1/2"
       aria-hidden
     >
       <PreviewErrorBoundary onReset={() => setAttempt((value) => value + 1)} key={attempt}>
         <div className="relative h-[min(80vh,700px)] w-[min(48vw,600px)] min-w-[280px]">
           <Canvas
+            frameloop={isInView ? 'always' : 'never'}
             className="pointer-events-none absolute inset-0 h-full w-full"
             camera={{ position: [0.1, 0.95, 4.2], fov: 50 }}
             dpr={[1, 1.5]}
             shadows
-            // frameloop="demand" can be toggled on for further savings
-            // when the model is fully loaded and idle animations aren't
-            // critical.
             onCreated={({ gl }: { gl: WebGLRenderer }) => {
               gl.setClearColor('#000000', 0)
             }}

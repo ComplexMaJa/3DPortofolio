@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from 'framer-motion'
 import PageLayout from '../ui/PageLayout'
 
 // Screenshot imports – add your images here
-import meekuScreenshot from '../../assets/meeku.png'
-import portfolioScreenshot from '../../assets/portofolio.png'
-import dnschanger from '../../assets/dns.png'
+import meekuScreenshot from '../../assets/meeku.webp'
+import portfolioScreenshot from '../../assets/portofolio.webp'
+import dnschanger from '../../assets/dns.webp'
 
 interface Project {
 	title: string

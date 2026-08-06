@@ -6,7 +6,7 @@ import BorderGlow from '../ui/BorderGlow'
 import ShinyText from '../ui/ShinyText'
 import ScrollFloat from '../ui/ScrollFloat'
 import ScrollVelocity from '../ui/ScrollVelocity'
-import tetoBanner from '../../assets/teto_banner.png'
+import tetoBanner from '../../assets/teto_banner.webp'
 
 const workflowSteps = [
 	{

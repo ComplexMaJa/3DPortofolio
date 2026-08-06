@@ -3,7 +3,7 @@ import { memo } from 'react'
 
 import GooeyNav from './ui/GooeyNav'
 import ThemeToggle from './ui/ThemeToggle'
-import tetoyukkur from "../assets/teto_yukkur.gif"
+import tetoyukkur from "../assets/teto_yukkur.webp"
 
 export type NavLink = {
   label: string
