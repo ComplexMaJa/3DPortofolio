@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, memo } from 'react'
+import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, memo } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows, Environment, Html, useGLTF } from '@react-three/drei'
 import { Box3, MathUtils, Mesh, Vector3, type Group, type Object3D, type WebGLRenderer } from 'three'
@@ -13,8 +13,8 @@ type FrameState = {
 
 function LoadingOverlay() {
   return (
-    <Html center>
-      <div className="animate-pulse bg-surface/70 px-6 py-2 text-xs font-semibold uppercase tracking-[0.35em] text-primary/70 backdrop-blur-sm transition-opacity duration-500">
+    <Html center position={[0, -0.95, 0]}>
+      <div className="animate-pulse whitespace-nowrap rounded-full bg-surface/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-primary/70 backdrop-blur-sm transition-opacity duration-500">
         Loading 3D preview…
       </div>
     </Html>
@@ -84,7 +84,7 @@ const TetocatAvatar = memo(function TetocatAvatar() {
     if (isSettled) return
 
     const available = state.viewport.height * 0.8
-    const desiredScale = MathUtils.clamp(available / modelHeight, 0.8, 0.8)
+    const desiredScale = MathUtils.clamp(available / modelHeight, 0.55, 1.0)
     const nextScale = MathUtils.lerp(group.current.scale.x, desiredScale, 0.08)
     group.current.scale.setScalar(nextScale)
 
@@ -154,10 +154,42 @@ class PreviewErrorBoundary extends Component<{ onReset: () => void; children: Re
   }
 }
 
-function SplineShowcase() {
+function TetocatShowcase() {
   const [attempt, setAttempt] = useState(0)
   const containerRef = useRef<HTMLElement>(null)
+  const glRef = useRef<WebGLRenderer | null>(null)
+  const contextLostHandlerRef = useRef<((event: Event) => void) | null>(null)
   const [isInView, setIsInView] = useState(true)
+
+  const handleRetry = useCallback(() => {
+    setAttempt((value) => value + 1)
+  }, [])
+
+  const detachContextLostHandler = useCallback(() => {
+    const gl = glRef.current
+    const handler = contextLostHandlerRef.current
+    if (gl && handler) {
+      gl.domElement.removeEventListener('webglcontextlost', handler)
+    }
+    contextLostHandlerRef.current = null
+  }, [])
+
+  const handleCreated = useCallback(
+    ({ gl }: { gl: WebGLRenderer }) => {
+      glRef.current = gl
+      gl.setClearColor('#000000', 0)
+
+      detachContextLostHandler()
+
+      const handleContextLost = (event: Event) => {
+        event.preventDefault()
+        detachContextLostHandler()
+      }
+      contextLostHandlerRef.current = handleContextLost
+      gl.domElement.addEventListener('webglcontextlost', handleContextLost)
+    },
+    [detachContextLostHandler]
+  )
 
   useEffect(() => {
     const el = containerRef.current
@@ -174,13 +206,25 @@ function SplineShowcase() {
     return () => observer.disconnect()
   }, [])
 
+  // Clean teardown on unmount / route leave. Intentionally skip geometry/material
+  // disposal: `useGLTF` assets live in the shared drei cache and must survive so
+  // returning to `/` can remount without re-parsing (and without disposing shared
+  // resources still referenced by the cache). R3F disposes its own render targets /
+  // renderer state on unmount; detaching the listener avoids stray context-loss logs.
+  useEffect(() => {
+    return () => {
+      detachContextLostHandler()
+      glRef.current = null
+    }
+  }, [detachContextLostHandler])
+
   return (
     <section
       ref={containerRef}
       className="pointer-events-none absolute right-0 top-1/2 z-0 -translate-y-1/2"
       aria-hidden
     >
-      <PreviewErrorBoundary onReset={() => setAttempt((value) => value + 1)} key={attempt}>
+      <PreviewErrorBoundary onReset={handleRetry} key={attempt}>
         <div className="relative h-[min(80vh,700px)] w-[min(48vw,600px)] min-w-[280px]">
           <Canvas
             frameloop={isInView ? 'always' : 'never'}
@@ -188,9 +232,7 @@ function SplineShowcase() {
             camera={{ position: [0.1, 0.95, 4.2], fov: 50 }}
             dpr={[1, 1.5]}
             shadows
-            onCreated={({ gl }: { gl: WebGLRenderer }) => {
-              gl.setClearColor('#000000', 0)
-            }}
+            onCreated={handleCreated}
           >
             <Suspense fallback={<LoadingOverlay />}>
               <TetocatAvatar />
@@ -208,4 +250,4 @@ function SplineShowcase() {
   )
 }
 
-export default SplineShowcase
+export default TetocatShowcase

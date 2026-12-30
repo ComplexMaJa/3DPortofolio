@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ws: wss: https: blob: data:; worker-src 'self' blob:; object-src 'none';" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' ws: wss: https: blob: data:; worker-src 'self' blob:; object-src 'none';" />
     <link
       rel="icon"
       type="image/webp"
@@ -14,19 +14,11 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap"
     />
-    <link rel="preload" href="/tetocat.glb" as="fetch" crossorigin="anonymous" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MaJa's Portfolio</title>
   </head>
   <body>
-    <script>
-      // Prevent flash of wrong theme on load
-      (function () {
-        var s = localStorage.getItem('theme-preference');
-        var t = s || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-        if (t === 'light') document.documentElement.classList.add('light');
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

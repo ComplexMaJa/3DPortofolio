@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import PageLayout from '../ui/PageLayout'
 
@@ -91,6 +91,9 @@ function Lightbox({
 	alt: string
 	onClose: () => void
 }) {
+	const closeButtonRef = useRef<HTMLButtonElement>(null)
+	const previousFocusRef = useRef<HTMLElement | null>(null)
+
 	// Close on Escape
 	useEffect(() => {
 		function handleKey(e: KeyboardEvent) {
@@ -100,8 +103,20 @@ function Lightbox({
 		return () => window.removeEventListener('keydown', handleKey)
 	}, [onClose])
 
+	// Focus close button on mount, restore previous focus on unmount
+	useEffect(() => {
+		previousFocusRef.current = document.activeElement as HTMLElement | null
+		closeButtonRef.current?.focus()
+		return () => {
+			previousFocusRef.current?.focus()
+		}
+	}, [])
+
 	return (
 		<motion.div
+			role="dialog"
+			aria-modal="true"
+			aria-label={alt}
 			className="fixed inset-0 z-50 flex items-center justify-center bg-surface/80 backdrop-blur-md"
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
@@ -111,6 +126,7 @@ function Lightbox({
 		>
 			{/* Close button */}
 			<button
+				ref={closeButtonRef}
 				onClick={onClose}
 				className="absolute right-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-primary/15 bg-primary/10 text-primary/60 transition hover:bg-primary/20 hover:text-primary"
 				aria-label="Close preview"
@@ -161,7 +177,7 @@ function ProjectCard({
 			<button
 				type="button"
 				onClick={() => onPreview(project)}
-				className="relative aspect-video w-full cursor-zoom-in overflow-hidden border-b border-primary/10"
+				className="relative aspect-video w-full cursor-zoom-in overflow-hidden border-b border-primary/10 ring-1 ring-inset ring-primary/10"
 				aria-label={`Preview screenshot of ${project.title}`}
 			>
 				{project.screenshot ? (
@@ -253,15 +269,15 @@ function Work() {
 			<header className="space-y-5">
 				<p className="text-xs uppercase tracking-[0.4em] text-primary/40">Selected Work</p>
 				<h1 className="text-3xl font-semibold text-primary sm:text-4xl">
-					Projects i've worked on
+					Projects I've worked on
 				</h1>
 				<p className="max-w-2xl text-base text-primary/60 sm:text-lg">
-					A lists of all the projects i have worked on over my 2+ years of being a
+					A list of all the projects I have worked on over my 2+ years of being a
 					developer.
 				</p>
 			</header>
 
-			<div className="grid gap-6 md:grid-cols-2">
+			<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
 				{projects.map((project) => (
 					<ProjectCard
 						key={project.title}

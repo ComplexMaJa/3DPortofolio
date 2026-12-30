@@ -38,17 +38,20 @@ const SplitText: React.FC<SplitTextProps> = ({
   onLetterAnimationComplete
 }) => {
   const ref = useRef<HTMLParagraphElement>(null);
-  const animationCompletedRef = useRef(false);
   const [fontsLoaded, setFontsLoaded] = useState<boolean>(false);
 
   useEffect(() => {
+    let active = true;
     if (document.fonts.status === 'loaded') {
       setFontsLoaded(true);
     } else {
       document.fonts.ready.then(() => {
-        setFontsLoaded(true);
+        if (active) setFontsLoaded(true);
       });
     }
+    return () => {
+      active = false;
+    };
   }, []);
 
   useGSAP(
@@ -112,7 +115,6 @@ const SplitText: React.FC<SplitTextProps> = ({
                 anticipatePin: 0.4
               },
               onComplete: () => {
-                animationCompletedRef.current = true;
                 onLetterAnimationComplete?.();
               },
               willChange: 'transform, opacity',
@@ -160,7 +162,7 @@ const SplitText: React.FC<SplitTextProps> = ({
       wordWrap: 'break-word',
       willChange: 'transform, opacity'
     };
-    const classes = `split-parent overflow-hidden inline-block whitespace-normal ${className}`;
+    const classes = `split-parent overflow-hidden py-1 -my-1 inline-block whitespace-normal ${className}`;
     switch (tag) {
       case 'h1':
         return (

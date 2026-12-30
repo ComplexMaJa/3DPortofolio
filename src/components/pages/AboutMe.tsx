@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Cpu, Palette, Code, Rocket, ArrowBigRight } from 'lucide-react'
+import { Cpu, Palette, Code, Rocket, ArrowBigRight, Wrench, Zap } from 'lucide-react'
 import PageLayout from '../ui/PageLayout'
 import BorderGlow from '../ui/BorderGlow'
 import ShinyText from '../ui/ShinyText'
@@ -24,7 +24,7 @@ const workflowSteps = [
 	{
 		step: '03',
 		title: 'Develop',
-		text: 'Add in features and other components neccecary for launching the app, ensuring a feature-rich experience.',
+		text: 'Add in features and other components necessary for launching the app, ensuring a feature-rich experience.',
 		icon: Code,
 	},
 	{
@@ -46,7 +46,7 @@ const milestones = [
 	{
 		year: '2014 - 2024',
 		title: 'The Spark',
-		label: 'Touched my first computer and was immedietly hooked on it, playing games and watching YouTube videos.',
+		label: 'Touched my first computer and was immediately hooked on it, playing games and watching YouTube videos.',
 	},
 
 	{
@@ -69,16 +69,16 @@ function AboutMe() {
 					<ScrollVelocity
 						texts={[
 							<span key="teto" className="text-red-500 font-black uppercase">Teto</span>,
-							<span key="bumi" className="text-white font-black uppercase light-maja-text">MaJa</span>
+							<span key="bumi" className="text-primary font-black uppercase light-maja-text">MaJa</span>
 						]}
 						velocity={320}
-						numCopies={40}
+						numCopies={16}
 						className="text-3xl md:text-5xl tracking-[-0.04em] pr-6 md:pr-10"
 						scrollerClassName="!text-3xl md:!text-5xl !leading-none md:!leading-none"
 					/>
 				</div>
 				{/* Spacer to prevent overlap since the banner is absolutely positioned */}
-				<div className="h-[46px] md:h-[64px] mb-8" />
+				<div className="h-[64px] md:h-[88px] mb-10 md:mb-14" />
 
 				{/* Header Section */}
 				<header className="mb-32 relative grid grid-cols-1 lg:grid-cols-12 gap-12 items-center min-h-[500px]">
@@ -94,15 +94,15 @@ function AboutMe() {
 
 						<div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end w-full">
 							<p className="max-w-md text-lg text-primary/70">
-								Hi, I&apos;m MaJa / Bumi - a developer building web and mobile applications with AI, Born and raised in Indonesia I work and strive toward building software that reaches users worldwide.
+								Hi, I&apos;m MaJa (Bumi) — a dev from Indonesia building web and mobile apps with AI, aiming to ship useful software for people everywhere.
 							</p>
 							<div className="flex flex-col gap-4 text-sm font-semibold uppercase tracking-widest text-primary/80 sm:w-48 border-l border-primary/20 pl-6 shrink-0">
 								<div className="flex items-center gap-3">
-									<span className="text-xl">🛠</span>
+									<Wrench className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
 									<span>Engineering First</span>
 								</div>
 								<div className="flex items-center gap-3">
-									<span className="text-xl">⚡</span>
+									<Zap className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
 									<span>Clean Architecture</span>
 								</div>
 							</div>
@@ -110,12 +110,12 @@ function AboutMe() {
 					</div>
 
 					{/* Right Column: Large Bleeding Banner Image */}
-					<div className="lg:col-span-5 w-full flex justify-center lg:justify-end lg:absolute lg:-right-[25vw] lg:top-[-40px] lg:w-[55vw] lg:h-[580px] pointer-events-none z-0">
-						<div className="relative w-full h-full overflow-hidden lg:overflow-visible">
+					<div className="lg:col-span-5 w-full flex justify-center lg:justify-end lg:absolute lg:-right-[25vw] lg:top-2 lg:w-[55vw] lg:h-[580px] pointer-events-none z-0">
+						<div className="teto-banner-wrapper relative w-full h-full overflow-hidden rounded-2xl ring-1 ring-inset ring-primary/10 [mask-image:linear-gradient(to_bottom,black_92%,transparent_100%)] lg:[mask-image:linear-gradient(to_right,transparent_0%,black_12%,black_92%,transparent_100%)]">
 							<img
 								src={tetoBanner}
 								alt="Teto Banner"
-								className="w-full h-full object-cover object-right opacity-90 lg:opacity-100 rounded-2xl lg:rounded-none"
+								className="w-full h-full object-cover object-right opacity-90 lg:opacity-100 rounded-2xl"
 							/>
 						</div>
 					</div>
@@ -149,13 +149,13 @@ function AboutMe() {
 								<div className="group flex flex-col justify-between p-8 h-full relative overflow-hidden">
 									<div>
 										<div className="flex justify-between items-center mb-8">
-											<span className="text-3xl font-bold text-white">{item.step}</span>
-											<item.icon className="h-6 w-6 text-white/30 group-hover:text-white/80 group-hover:scale-110 transition-all duration-300" />
+											<span className="text-3xl font-bold text-primary">{item.step}</span>
+											<item.icon className="h-6 w-6 text-primary/30 group-hover:text-primary/80 group-hover:scale-110 transition-all duration-300" />
 										</div>
-										<h3 className="mb-4 text-xl font-bold text-white">{item.title}</h3>
-										<p className="text-sm leading-relaxed text-white/60">{item.text}</p>
+										<h3 className="mb-4 text-xl font-bold text-primary">{item.title}</h3>
+										<p className="text-sm leading-relaxed text-primary/60">{item.text}</p>
 									</div>
-									<div className="mt-12 text-white/20 group-hover:text-white/60 group-hover:translate-x-1.5 transition-all duration-300">
+									<div className="mt-12 text-primary/20 group-hover:text-primary/60 group-hover:translate-x-1.5 transition-all duration-300">
 										<ArrowBigRight className="h-6 w-6" />
 									</div>
 								</div>
@@ -180,7 +180,7 @@ function AboutMe() {
 									whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
 									viewport={{ once: true, margin: "-15%" }}
 									transition={{ duration: 0.8, ease: [0.21, 0.47, 0.32, 0.98] }}
-									className={`relative flex items-center md:justify-between grid grid-cols-1 md:grid-cols-2 gap-8 ${idx % 2 === 0 ? 'md:text-left' : 'md:text-right'}`}
+									className={`relative grid grid-cols-1 md:grid-cols-2 gap-8 ${idx % 2 === 0 ? 'md:text-left' : 'md:text-right'}`}
 								>
 									<div className={`hidden md:block ${idx % 2 === 0 ? 'order-2' : 'order-1'}`}></div>
 
@@ -189,7 +189,7 @@ function AboutMe() {
 										<div className={`hidden md:block absolute top-1/2 -translate-y-1/2 h-[1px] timeline-connector ${idx % 2 === 0 ? 'right-0 w-16' : 'left-0 w-16'}`} />
 
 										{/* Dot */}
-										<div className={`absolute top-6 h-3 w-3 rounded-full bg-white/40 light-timeline-dot ring-4 ring-black md:top-1/2 md:-translate-y-1/2 ${idx % 2 === 0 ? '-left-1.5 md:right-[-0.375rem] md:left-auto' : '-left-1.5 md:left-[-0.375rem]'} ${idx === 0 ? 'bg-white' : ''}`}></div>
+										<div className={`absolute top-6 h-3 w-3 rounded-full light-timeline-dot ring-4 ring-black md:top-1/2 md:-translate-y-1/2 ${idx % 2 === 0 ? '-left-1.5 md:right-[-0.375rem] md:left-auto' : '-left-1.5 md:left-[-0.375rem]'}`}></div>
 
 										<BorderGlow
 											backgroundColor="var(--milestone-card-bg)"
@@ -204,11 +204,11 @@ function AboutMe() {
 											className="about-card"
 										>
 											<div className="p-8">
-												<span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-white/40">
+												<span className="mb-4 block text-xs font-semibold uppercase tracking-widest text-primary/40">
 													{milestone.year}
 												</span>
-												<h3 className="mb-2 text-xl font-bold text-white">{milestone.title}</h3>
-												<p className="text-sm leading-relaxed text-white/60">{milestone.label}</p>
+												<h3 className="mb-2 text-xl font-bold text-primary">{milestone.title}</h3>
+												<p className="text-sm leading-relaxed text-primary/60">{milestone.label}</p>
 											</div>
 										</BorderGlow>
 									</div>
@@ -230,11 +230,11 @@ function AboutMe() {
 						<ShinyText text="SOMETHING EPIC." speed={3} delay={0.2} color="var(--shiny-text-base)" shineColor="var(--shiny-text-shine)" className="block" />
 					</ScrollFloat>
 					<p className="mx-auto mb-12 max-w-sm text-sm text-primary/60">
-						I'm currently available for select freelance opportunities and full-time architecture roles.
+						I'm currently available for select freelance projects and collaborations.
 					</p>
 					<Link
 						to="/contact"
-						className="group inline-flex items-center gap-3 border-b-2 border-white pb-2 text-sm font-bold uppercase tracking-widest transition-colors hover:text-white/60 hover:border-white/60 cta-link"
+						className="group inline-flex items-center gap-3 border-b-2 border-primary pb-2 text-sm font-bold uppercase tracking-widest transition-colors hover:text-primary/60 hover:border-primary/60 cta-link"
 					>
 						Say Hello
 						<span className="transition-transform group-hover:translate-x-1">→</span>

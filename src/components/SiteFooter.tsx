@@ -47,7 +47,19 @@ const links = [
 const SiteFooter = memo(function SiteFooter() {
   return (
     <footer className="mt-24 flex flex-wrap items-center justify-between gap-6 text-xs uppercase tracking-[0.35em] text-primary/40 site-footer">
-      <p>© 2026 MaJa.dev · Based in Indonesia 🇮🇩</p>
+      <p className="inline-flex items-center gap-2">
+        © 2026 MaJa.dev · Based in Indonesia
+        <svg
+          width="16"
+          height="11"
+          viewBox="0 0 16 11"
+          aria-hidden="true"
+          className="inline-block shrink-0 rounded-[2px] ring-1 ring-primary/20"
+        >
+          <rect width="16" height="5.5" fill="#CE1126" />
+          <rect y="5.5" width="16" height="5.5" fill="#FFFFFF" />
+        </svg>
+      </p>
       <div className="flex gap-4">
         {links.map(({ href, label, Icon }) => (
           <a
@@ -55,7 +67,7 @@ const SiteFooter = memo(function SiteFooter() {
             href={href}
             aria-label={label}
             title={label}
-            className="group rounded-full p-2 text-primary/40 transition hover:text-primary/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/50"
+            className="group inline-flex h-11 w-11 items-center justify-center rounded-full text-primary/40 transition hover:text-primary/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/50"
             rel={href.startsWith('http') ? 'noreferrer noopener' : undefined}
             target={href.startsWith('http') ? '_blank' : undefined}
           >
