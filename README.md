@@ -35,7 +35,7 @@ pnpm run dev
 ### Build for Production
 
 ```bash
-cd react && pnpm build
+pnpm build
 ```
 
 ---
@@ -53,13 +53,13 @@ cd react && pnpm build
 ## 📁 Project Structure
 
 ```
-react/
 ├── src/
 │   ├── main.tsx              # Entry point
 │   ├── App.tsx               # Main app component
 │   ├── index.css             # Global styles
 │   ├── components/           # Reusable React components
 │   └── assets/               # SVGs, images, and media
+├── index.html                # Vite entry HTML
 ├── vite.config.ts            # Vite configuration
 ├── tsconfig.app.json         # TypeScript app config
 └── package.json              # Project dependencies & scripts
@@ -71,14 +71,14 @@ react/
 
 ### Adding a New Component
 
-1. Create your component in `react/src/components/MyComponent.tsx`:
+1. Create your component in `src/components/MyComponent.tsx`:
    ```typescript
    export default function MyComponent() {
      return <div>Hello World</div>;
    }
    ```
 
-2. Import and use it in `react/src/App.tsx`
+2. Import and use it in `src/App.tsx`
 
 3. Run `pnpm dev` to see changes with HMR
 
@@ -100,7 +100,7 @@ Tailwind is already configured. Just use utility classes in your JSX:
 - **Build Tool**: Vite 7 + SWC (Fast Refresh)
 - **Styling**: Tailwind CSS + PostCSS
 - **Linting**: ESLint with TypeScript support
-- **Package Manager**: pnpm (with lock file)
+- **Package Manager**: pnpm (`pnpm-lock.yaml`)
 
 ---
 

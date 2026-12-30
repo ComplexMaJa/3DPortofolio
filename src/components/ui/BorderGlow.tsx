@@ -1,4 +1,4 @@
-import { useRef, useCallback, useState, useEffect, type ReactNode } from 'react';
+import { useRef, useCallback, useMemo, useState, useEffect, type ReactNode } from 'react';
 
 interface BorderGlowProps {
   children?: ReactNode;
@@ -183,9 +183,14 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
     ? Math.max(0, (edgeProximity * 100 - edgeSensitivity) / (100 - edgeSensitivity))
     : 0;
 
-  const meshGradients = buildMeshGradients(colors);
-  const borderBg = meshGradients.map(g => `${g} border-box`);
-  const fillBg = meshGradients.map(g => `${g} padding-box`);
+  const { borderBg, fillBg } = useMemo(() => {
+    const meshGradients = buildMeshGradients(colors);
+    return {
+      borderBg: meshGradients.map(g => `${g} border-box`),
+      fillBg: meshGradients.map(g => `${g} padding-box`),
+    };
+  }, [colors]);
+  const boxShadow = useMemo(() => buildBoxShadow(glowColor, glowIntensity), [glowColor, glowIntensity]);
   const angleDeg = `${cursorAngle.toFixed(3)}deg`;
 
   return (
@@ -267,7 +272,7 @@ const BorderGlow: React.FC<BorderGlowProps> = ({
           className="absolute rounded-[inherit]"
           style={{
             inset: `${glowRadius}px`,
-            boxShadow: buildBoxShadow(glowColor, glowIntensity),
+            boxShadow,
           }}
         />
       </span>

@@ -1,5 +1,5 @@
 import React, { useState, Children, useRef, useLayoutEffect, type HTMLAttributes, type ReactNode } from 'react';
-import { motion, AnimatePresence, type Variants } from 'motion/react';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 
 interface StepperProps extends HTMLAttributes<HTMLDivElement> {
   children: ReactNode;
@@ -134,11 +134,7 @@ export default function Stepper({
               {currentStep !== 1 && (
                 <button
                   onClick={handleBack}
-                  className={`duration-350 rounded px-2 py-1 transition ${
-                    currentStep === 1
-                      ? 'pointer-events-none opacity-50 text-neutral-400'
-                      : 'text-neutral-400 hover:text-neutral-700'
-                  }`}
+                  className="duration-350 rounded px-2 py-1 text-neutral-400 transition hover:text-neutral-700"
                   {...backButtonProps}
                 >
                   {backButtonText}
@@ -269,16 +265,20 @@ function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators =
   };
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
       onClick={handleClick}
-      className="relative cursor-pointer outline-none focus:outline-none"
+      disabled={disableStepIndicators || step === currentStep}
+      aria-label={`Go to step ${step}`}
+      aria-current={status === 'active' ? 'step' : undefined}
+      className="relative cursor-pointer outline-none focus:outline-none disabled:cursor-default"
       animate={status}
       initial={false}
     >
       <motion.div
         variants={{
           inactive: { scale: 1, backgroundColor: 'var(--step-inactive-bg)', color: '#a3a3a3' },
-          active: { scale: 1, backgroundColor: '#ef4444', color: '#ef4444' },
+          active: { scale: 1, backgroundColor: '#dc2626', color: '#ffffff' },
           complete: { scale: 1, backgroundColor: '#ef4444', color: '#fca5a5' }
         }}
         transition={{ duration: 0.3 }}
@@ -286,13 +286,11 @@ function StepIndicator({ step, currentStep, onClickStep, disableStepIndicators =
       >
         {status === 'complete' ? (
           <CheckIcon className="h-4 w-4 text-black" />
-        ) : status === 'active' ? (
-          <div className="h-3 w-3 rounded-full bg-[#060010]" />
         ) : (
           <span className="text-sm">{step}</span>
         )}
       </motion.div>
-    </motion.div>
+    </motion.button>
   );
 }
 

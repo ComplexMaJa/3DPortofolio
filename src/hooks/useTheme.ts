@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 
 type Theme = 'dark' | 'light'
 
@@ -17,6 +17,7 @@ function applyTheme(theme: Theme) {
 
 export default function useTheme() {
 	const [theme, setTheme] = useState<Theme>(getInitialTheme)
+	const transitionTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
 	const toggleTheme = useCallback(() => {
 		const root = document.documentElement
@@ -29,7 +30,22 @@ export default function useTheme() {
 			return next
 		})
 
-		setTimeout(() => root.classList.remove('theme-transition'), 350)
+		if (transitionTimeoutRef.current !== null) {
+			clearTimeout(transitionTimeoutRef.current)
+		}
+		transitionTimeoutRef.current = setTimeout(() => {
+			root.classList.remove('theme-transition')
+			transitionTimeoutRef.current = null
+		}, 350)
+	}, [])
+
+	// Clear any pending theme-transition timeout on unmount
+	useEffect(() => {
+		return () => {
+			if (transitionTimeoutRef.current !== null) {
+				clearTimeout(transitionTimeoutRef.current)
+			}
+		}
 	}, [])
 
 	// Apply theme on mount

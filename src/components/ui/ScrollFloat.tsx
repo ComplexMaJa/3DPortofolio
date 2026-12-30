@@ -44,6 +44,7 @@ const ScrollFloat: React.FC<ScrollFloatProps> = ({
     const el = containerRef.current;
     if (!el) return;
 
+    const ctx = gsap.context(() => {
     const scroller = scrollContainerRef && scrollContainerRef.current ? scrollContainerRef.current : window;
 
     const charElements = el.querySelectorAll('.inline-block');
@@ -75,6 +76,9 @@ const ScrollFloat: React.FC<ScrollFloatProps> = ({
         }
       }
     );
+    }, containerRef);
+
+    return () => ctx.revert();
   }, [scrollContainerRef, animationDuration, ease, scrollStart, scrollEnd, stagger]);
 
   return (

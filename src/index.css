@@ -11,9 +11,12 @@
     color-scheme: dark;
     --shiny-text-base: #ffffff;
     --shiny-text-shine: #888888;
-    --workflow-card-bg: #000000;  /* AMOLED black */
-    --milestone-card-bg: #000000; /* AMOLED black */
-    --card-bg: #000000;           /* AMOLED black */
+    --workflow-card-bg: #0a0a0a;
+    --milestone-card-bg: #0a0a0a;
+    --card-bg: #0a0a0a;
+    --card-border: rgba(255, 255, 255, 0.08);
+    --badge-red-text: #fca5a5;
+    --badge-red-bg: rgba(239, 68, 68, 0.12);
   }
 
   :root.light {
@@ -24,9 +27,12 @@
     color-scheme: light;
     --shiny-text-base: #181818;
     --shiny-text-shine: #ef4444;
-    --workflow-card-bg: #15171a;  /* Premium graphite/charcoal */
-    --milestone-card-bg: #15171a; /* Premium graphite/charcoal */
-    --card-bg: #15171a;           /* Premium graphite/charcoal */
+    --workflow-card-bg: #ffffff;
+    --milestone-card-bg: #ffffff;
+    --card-bg: #ffffff;
+    --card-border: rgba(24, 24, 24, 0.10);
+    --badge-red-text: #b91c1c;
+    --badge-red-bg: rgba(239, 68, 68, 0.08);
   }
 
   * {
@@ -99,7 +105,7 @@ html.theme-transition *::after {
 /* Premium shadows & borders for How I Work / Milestone cards in both modes */
 .about-card {
   background: var(--card-bg) !important;
-  border-color: rgba(255, 255, 255, 0.05) !important;
+  border-color: var(--card-border) !important;
   box-shadow: 
     0 16px 36px rgba(0, 0, 0, 0.22), 
     0 6px 14px rgba(0, 0, 0, 0.08),
@@ -135,6 +141,24 @@ html.theme-transition *::after {
 }
 .about-card:hover h3 {
   color: #fca5a5 !important; /* light red accent on title hover */
+}
+.light .about-card {
+  border-color: var(--card-border) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+.light .about-card:hover {
+  border-color: rgba(220, 38, 38, 0.35) !important;
+  box-shadow:
+    0 16px 32px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.05) !important;
+}
+.light .about-card:hover h3 {
+  color: #b91c1c !important;
+}
+.light .about-card span.uppercase {
+  color: #b91c1c !important;
 }
 
 /* Milestone date in bold red */
@@ -174,6 +198,16 @@ html.theme-transition *::after {
 }
 .about-card:hover .card-arrow svg {
   transform: translateX(2px);
+}
+
+/* CTA link — theme-aware, no hardcoded border-white needed */
+.cta-link {
+  border-color: rgb(var(--color-primary)) !important;
+  color: rgb(var(--color-primary)) !important;
+}
+.cta-link:hover {
+  color: rgb(var(--color-primary) / 0.6) !important;
+  border-color: rgb(var(--color-primary) / 0.6) !important;
 }
 
 /* Bottom CTA premium button overrides for light mode */

@@ -16,8 +16,8 @@ interface NavbarProps {
 
 const Navbar = memo(function Navbar({ links }: NavbarProps) {
   return (
-    <header className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-      <Link className="group inline-flex items-center gap-3" to="/" aria-label="Navigate to home">
+    <header className="flex flex-wrap items-center justify-between gap-y-2 md:flex-nowrap md:gap-4">
+      <Link className="group order-1 inline-flex min-h-10 items-center gap-3 md:min-h-11" to="/" aria-label="Navigate to home">
         <div className="grid h-10 w-10 place-content-center overflow-hidden rounded-full bg-primary/10 transition group-hover:bg-primary/20">
           <img
             src={tetoyukkur}
@@ -34,13 +34,12 @@ const Navbar = memo(function Navbar({ links }: NavbarProps) {
         </span>
       </Link>
 
-      <GooeyNav items={links} />
+      <div className="order-3 flex min-h-10 w-full items-center justify-center md:order-2 md:min-h-11 md:w-auto">
+        <GooeyNav items={links} />
+      </div>
 
-      <div className="flex items-center gap-3 self-start md:self-auto">
+      <div className="order-2 flex min-h-10 min-w-10 items-center justify-end md:order-3 md:min-h-11">
         <ThemeToggle />
-        <button className="rounded-full border border-primary/20 bg-primary px-6 py-2 text-sm font-semibold uppercase tracking-[0.3em] text-surface transition hover:shadow-neon-hover md:inline-flex">
-          Download Résumé
-        </button>
       </div>
     </header>
   )

@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react'
-import { motion } from 'framer-motion'
-
-import { pageMotion, pageTransition } from '../../constants/animation'
 
 interface PageLayoutProps {
 	children: ReactNode
@@ -9,20 +6,14 @@ interface PageLayoutProps {
 }
 
 /**
- * Shared page layout wrapper that provides consistent page transition animations.
- * All page components should use this wrapper for uniform enter/exit animations.
+ * Shared page layout wrapper. Page transition animations are handled by
+ * AnimatedPage in App.tsx, so this renders a plain section.
  */
 function PageLayout({ children, className = '' }: PageLayoutProps) {
 	return (
-		<motion.section
-			className={`mt-20 flex flex-1 flex-col gap-12 ${className}`}
-			initial={pageMotion.initial}
-			animate={pageMotion.animate}
-			exit={pageMotion.exit}
-			transition={pageTransition}
-		>
+		<section className={`mt-20 flex flex-1 flex-col gap-12 ${className}`}>
 			{children}
-		</motion.section>
+		</section>
 	)
 }
 

@@ -12,8 +12,8 @@ import { pageMotion, pageTransition } from './constants/animation'
 // eagerly eliminates the Suspense fallback ("loading" screen) when
 // navigating, making every route transition instant.
 import AboutMe from './components/pages/AboutMe'
+import Certificates from './components/pages/Certificates'
 import Contact from './components/pages/Contact'
-import Playground from './components/pages/Playground'
 import Work from './components/pages/Work'
 
 // ── Lazy-loaded heavy component ───────────────────────────────────
@@ -24,7 +24,7 @@ const HeroSection = lazy(() => import('./components/HeroSection'))
 const navLinks = [
   { label: 'Work', href: '/work' },
   { label: 'About', href: '/about' },
-  { label: 'Playground', href: '/playground' },
+  { label: 'Certificates', href: '/certificates' },
   { label: 'Contact', href: '/contact' },
 ]
 
@@ -62,7 +62,8 @@ function App() {
             />
             <Route path="/work" element={<AnimatedPage><Work /></AnimatedPage>} />
             <Route path="/about" element={<AnimatedPage><AboutMe /></AnimatedPage>} />
-            <Route path="/playground" element={<AnimatedPage><Playground /></AnimatedPage>} />
+            <Route path="/certificates" element={<AnimatedPage><Certificates /></AnimatedPage>} />
+            <Route path="/playground" element={<Navigate to="/certificates" replace />} />
             <Route path="/contact" element={<AnimatedPage><Contact /></AnimatedPage>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
