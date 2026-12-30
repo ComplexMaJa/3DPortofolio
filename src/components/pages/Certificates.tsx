@@ -1,187 +1,80 @@
-import { useState, useMemo, useCallback, useEffect, useRef } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-	Award,
-	ShieldCheck,
 	CheckCircle2,
 	ExternalLink,
 	Calendar,
 	Building2,
-	Sparkles,
-	GraduationCap,
 	Copy,
 	Check,
 	X,
-	Layers,
+	FileText,
+	ShieldCheck,
 } from 'lucide-react'
 import PageLayout from '../ui/PageLayout'
 import BorderGlow from '../ui/BorderGlow'
-
-export type CertificateCategory = 'all' | 'frontend' | 'backend' | 'cloud' | 'core'
 
 export interface Certificate {
 	id: string
 	title: string
 	issuer: string
 	issueDate: string
-	credentialId?: string
-	verificationUrl?: string
-	category: Exclude<CertificateCategory, 'all'>
+	credentialId: string
+	verificationUrl: string
+	pdfUrl: string
+	image: string
 	skills: string[]
-	image?: string | null
 	summary: string
-	gradeOrScore?: string
 }
 
-/** Sample initial certificate records showcasing key technical domains */
 const CERTIFICATES: Certificate[] = [
 	{
-		id: 'cert-1',
-		title: 'Meta Front-End Developer Specialization',
-		issuer: 'Coursera / Meta',
-		issueDate: '2025',
-		credentialId: 'META-FED-884920',
-		verificationUrl: 'https://coursera.org/verify/professional-cert',
-		category: 'frontend',
-		skills: ['React', 'TypeScript', 'JavaScript (ES6+)', 'UI/UX Design', 'CSS Frameworks', 'Jest'],
+		id: 'ibm-ai-literacy',
+		title: 'AI Literacy',
+		issuer: 'IBM SkillsBuild',
+		issueDate: 'Aug 20, 2026',
+		credentialId: 'EM37BKT4',
+		verificationUrl: 'https://www.credly.com/go/EM37BKT4',
+		pdfUrl: `${import.meta.env.BASE_URL}Certificates/ai-literacy-certificate.pdf`,
+		image: `${import.meta.env.BASE_URL}Certificates/ai-literacy.png`,
+		skills: [
+			'AI Literacy',
+			'Prompt Writing',
+			'Generative AI',
+			'AI Ethics',
+			'Bias Detection',
+			'Data Literacy',
+			'Critical Thinking',
+		],
 		summary:
-			'Comprehensive 9-course program covering client-side architecture, modern React patterns, state management, accessibility, and responsive web design.',
-		gradeOrScore: 'Grade: 98.4%',
+			'Foundational knowledge of how AI works, core concepts and enabling technologies, benefits and risks, AI ethics, and practical use of AI assistants for everyday and business problems.',
 	},
 	{
-		id: 'cert-2',
-		title: 'Belajar Fundamental Aplikasi Web dengan React',
-		issuer: 'Dicoding Indonesia',
-		issueDate: '2025',
-		credentialId: 'DCD-REACT-2025-019',
-		verificationUrl: 'https://www.dicoding.com/certificates',
-		category: 'frontend',
-		skills: ['React.js', 'Component Lifecycle', 'State Management', 'Single Page Apps', 'Hooks'],
+		id: 'ibm-digital-mindset',
+		title: 'Digital Mindset',
+		issuer: 'IBM SkillsBuild',
+		issueDate: 'Sep 6, 2026',
+		credentialId: 'e6e9fcf8-02ed-414a-9b21-ebe04bd88cd3',
+		verificationUrl: 'https://www.credly.com/badges/e6e9fcf8-02ed-414a-9b21-ebe04bd88cd3',
+		pdfUrl: `${import.meta.env.BASE_URL}Certificates/digital-mindset-certificate.pdf`,
+		image: `${import.meta.env.BASE_URL}Certificates/digital-mindset.png`,
+		skills: [
+			'Digital Mindset',
+			'Growth Mindset',
+			'Adaptability',
+			'Data-driven Decisions',
+			'Collaboration',
+			'Problem Solving',
+			'Innovation',
+		],
 		summary:
-			'In-depth mastery of building production-ready Single Page Applications using React component architecture, custom hooks, and scalable component structures.',
-		gradeOrScore: 'Top 5% Performer',
+			'Foundations of building a digital mindset — working effectively with digital tools, adapting to change, making data-driven decisions, and practicing confident digital citizenship.',
 	},
-	{
-		id: 'cert-3',
-		title: 'JavaScript Algorithms and Data Structures',
-		issuer: 'freeCodeCamp',
-		issueDate: '2024',
-		credentialId: 'FCC-JS-90312',
-		verificationUrl: 'https://freecodecamp.org/certification',
-		category: 'core',
-		skills: ['Algorithms', 'Data Structures', 'OOP', 'Functional Programming', 'ES6+'],
-		summary:
-			'Over 300 hours of algorithm design, computational thinking, asymptotic runtime analysis, data structures, and functional programming paradigms in JavaScript.',
-		gradeOrScore: '300+ Hours Coursework',
-	},
-	{
-		id: 'cert-4',
-		title: 'Belajar Dasar Pemrograman JavaScript',
-		issuer: 'Dicoding Indonesia',
-		issueDate: '2024',
-		credentialId: 'DCD-JS-2024-884',
-		verificationUrl: 'https://www.dicoding.com/certificates',
-		category: 'core',
-		skills: ['JavaScript Basics', 'Async/Await', 'Promises', 'Module System', 'NPM'],
-		summary:
-			'Foundational certification exploring the core JavaScript runtime, execution context, asynchronous event loop, promises, and Node.js package ecosystems.',
-		gradeOrScore: 'Distinction',
-	},
-	{
-		id: 'cert-5',
-		title: 'Backend Application Development with Node.js',
-		issuer: 'Dicoding Indonesia',
-		issueDate: '2025',
-		credentialId: 'DCD-NODE-55201',
-		verificationUrl: 'https://www.dicoding.com/certificates',
-		category: 'backend',
-		skills: ['Node.js', 'REST APIs', 'Postman', 'Hapi / Express', 'Clean Architecture'],
-		summary:
-			'Engineered scalable RESTful API web services featuring authentication, rate-limiting, error handling middleware, and automated integration tests.',
-		gradeOrScore: 'Grade: 100%',
-	},
-	{
-		id: 'cert-6',
-		title: 'Cloud Practitioner Foundations & Microservices',
-		issuer: 'AWS Academy / Digital Talent',
-		issueDate: '2025',
-		credentialId: 'AWS-FOUND-7729',
-		verificationUrl: 'https://aws.amazon.com/verification',
-		category: 'cloud',
-		skills: ['Cloud Architecture', 'Serverless', 'S3 & CDN', 'CI/CD Pipelines', 'Security Best Practices'],
-		summary:
-			'Cloud computing infrastructure principles, shared responsibility security models, scalable microservice architectures, and modern serverless application deployment.',
-		gradeOrScore: 'Certified',
-	},
-]
-
-const CATEGORY_TABS: { key: CertificateCategory; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-	{ key: 'all', label: 'All', icon: Layers },
-	{ key: 'frontend', label: 'Frontend', icon: Sparkles },
-	{ key: 'backend', label: 'Backend', icon: GraduationCap },
-	{ key: 'cloud', label: 'Cloud', icon: ShieldCheck },
-	{ key: 'core', label: 'Core CS', icon: Award },
 ]
 
 /** MaJa brand red glow palette */
 const GLOW_COLORS = ['#ef4444', '#f87171', '#b91c1c']
 const GLOW_HSL = '0 84 60'
-
-// Certificate preview badge (graphic seal when no image uploaded)
-function CertificateBadgeGraphic({ cert }: { cert: Certificate }) {
-	return (
-		<div className="relative flex h-full w-full select-none flex-col items-center justify-between overflow-hidden bg-gradient-to-b from-primary/[0.06] to-primary/[0.01] p-6 text-center">
-			{/* Watermark / Background mesh grid */}
-			<div className="pointer-events-none absolute inset-0 opacity-[0.03] bg-[radial-gradient(rgb(var(--color-primary))_1px,transparent_1px)] [background-size:16px_16px]" />
-
-			{/* Decorative Corner Ornaments */}
-			<div className="absolute left-3 top-3 h-3 w-3 border-l border-t border-red-500/40" />
-			<div className="absolute right-3 top-3 h-3 w-3 border-r border-t border-red-500/40" />
-			<div className="absolute bottom-3 left-3 h-3 w-3 border-b border-l border-red-500/40" />
-			<div className="absolute bottom-3 right-3 h-3 w-3 border-b border-r border-red-500/40" />
-
-			{/* Issuer Pill */}
-			<div
-				className="z-10 flex items-center gap-1.5 rounded-full border border-primary/15 bg-surface/80 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.25em] text-primary/70 backdrop-blur"
-				style={{
-					color: 'var(--badge-red-text, #ef4444)',
-					backgroundColor: 'var(--badge-red-bg, rgba(239,68,68,0.1))',
-				}}
-			>
-				<Building2 className="h-3 w-3 text-red-500" />
-				<span>{cert.issuer}</span>
-			</div>
-
-			{/* Center Honor Seal */}
-			<div className="z-10 flex flex-col items-center gap-2 py-4">
-				<div className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 shadow-[0_0_25px_rgba(239,68,68,0.2)]">
-					<Award className="h-8 w-8 text-red-500" />
-					<div className="absolute -inset-1 animate-pulse rounded-2xl border border-red-500/20" />
-				</div>
-				<h3 className="line-clamp-2 max-w-[260px] text-sm font-bold tracking-tight text-primary">
-					{cert.title}
-				</h3>
-				{cert.gradeOrScore && (
-					<span
-						className="rounded-md border border-primary/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
-						style={{
-							color: 'var(--badge-red-text, #ef4444)',
-							backgroundColor: 'var(--badge-red-bg, rgba(239,68,68,0.1))',
-						}}
-					>
-						{cert.gradeOrScore}
-					</span>
-				)}
-			</div>
-
-			{/* Bottom Credential ID */}
-			<div className="z-10 flex w-full items-center justify-between border-t border-primary/10 pt-2 text-[10px] uppercase tracking-widest text-primary/40">
-				<span>Issued: {cert.issueDate}</span>
-				<span>{cert.credentialId ?? 'ISSUED'}</span>
-			</div>
-		</div>
-	)
-}
 
 // Certificate modal lightbox
 function CertificateLightbox({
@@ -258,7 +151,7 @@ function CertificateLightbox({
 					<div className="flex items-center gap-2">
 						<span className="flex h-2 w-2 rounded-full bg-red-500 shadow-[0_0_8px_#ef4444]" />
 						<span className="text-xs font-semibold uppercase tracking-[0.3em] text-primary/50">
-							Credential Record
+							Verified Credential
 						</span>
 					</div>
 					<button
@@ -274,17 +167,13 @@ function CertificateLightbox({
 
 				{/* Modal Content Scroll Area */}
 				<div className="flex-1 overflow-y-auto p-6 sm:p-8">
-					{/* Certificate Visual Banner */}
-					<div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-primary/10">
-						{cert.image ? (
-							<img
-								src={cert.image}
-								alt={`Certificate for ${cert.title}`}
-								className="h-full w-full object-cover"
-							/>
-						) : (
-							<CertificateBadgeGraphic cert={cert} />
-						)}
+					{/* Certificate badge visual */}
+					<div className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-2xl border border-primary/10 bg-primary/[0.03] p-6">
+						<img
+							src={cert.image}
+							alt={`${cert.title} badge from ${cert.issuer}`}
+							className="h-full max-h-56 w-auto rounded-xl object-contain shadow-lg"
+						/>
 					</div>
 
 					{/* Title & Metadata */}
@@ -357,24 +246,30 @@ function CertificateLightbox({
 					</div>
 				</div>
 
-				{/* Modal footer / issuer link */}
-				<div className="flex items-center justify-between border-t border-primary/10 bg-primary/[0.02] px-6 py-4">
-					<span className="text-xs text-primary/40">Issuer portal</span>
-					{cert.verificationUrl ? (
-						<a
-							href={cert.verificationUrl}
-							target="_blank"
-							rel="noreferrer noopener"
-							className="inline-flex items-center gap-2 rounded-full border border-red-500/30 bg-red-500/10 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-red-400 transition hover:bg-red-500/20 hover:text-red-300"
-						>
-							View at Issuer
-							<ExternalLink className="h-3.5 w-3.5" />
-						</a>
-					) : (
-						<span className="text-xs font-semibold uppercase tracking-widest text-primary/40">
-							Issuer Record
-						</span>
-					)}
+				{/* Modal footer / verify & PDF links */}
+				<div className="flex flex-wrap items-center justify-between gap-3 border-t border-primary/10 bg-primary/[0.02] px-6 py-4">
+					<a
+						href={cert.pdfUrl}
+						target="_blank"
+						rel="noreferrer noopener"
+						className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-primary/75 transition hover:bg-primary/15 hover:text-primary"
+					>
+						<FileText className="h-3.5 w-3.5" />
+						Open PDF
+					</a>
+					<a
+						href={cert.verificationUrl}
+						target="_blank"
+						rel="noreferrer noopener"
+						className="inline-flex items-center gap-2 rounded-full border border-primary/15 px-5 py-2 text-xs font-semibold uppercase tracking-widest transition hover:opacity-90"
+						style={{
+							color: 'var(--badge-red-text, #ef4444)',
+							backgroundColor: 'var(--badge-red-bg, rgba(239,68,68,0.1))',
+						}}
+					>
+						Verify on Credly
+						<ExternalLink className="h-3.5 w-3.5" />
+					</a>
 				</div>
 			</motion.div>
 		</motion.div>
@@ -411,30 +306,40 @@ function CertificateCard({
 				>
 				{/* Top section */}
 				<div>
-					{/* Header: issuer & date */}
-					<div className="flex items-center justify-between pb-4">
-						<span
-							className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/[0.05] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider"
-							style={{
-								color: 'var(--badge-red-text, #ef4444)',
-								backgroundColor: 'var(--badge-red-bg, rgba(239,68,68,0.1))',
-							}}
-						>
-							<ShieldCheck className="h-3 w-3 text-red-500" />
-							{cert.issuer}
-						</span>
-						<span className="text-xs font-semibold tracking-wider text-primary/50">
-							{cert.issueDate}
-						</span>
+					{/* Header: badge, issuer & date */}
+					<div className="mb-5 flex items-center gap-4">
+						<img
+							src={cert.image}
+							alt={`${cert.title} badge`}
+							className="h-16 w-16 shrink-0 rounded-xl object-cover ring-1 ring-primary/10"
+							loading="lazy"
+							width="64"
+							height="64"
+						/>
+						<div className="min-w-0 flex-1 space-y-1.5">
+							<div className="flex flex-wrap items-center justify-between gap-2">
+								<span
+									className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider"
+									style={{
+										color: 'var(--badge-red-text, #ef4444)',
+										backgroundColor: 'var(--badge-red-bg, rgba(239,68,68,0.1))',
+									}}
+								>
+									<ShieldCheck className="h-3 w-3 text-red-500" />
+									{cert.issuer}
+								</span>
+								<span className="text-xs font-semibold tracking-wider text-primary/50">
+									{cert.issueDate}
+								</span>
+							</div>
+							<h3 className="text-xl font-bold tracking-tight text-primary transition-colors duration-200 group-hover:text-[var(--badge-red-text,#ef4444)]">
+								{cert.title}
+							</h3>
+						</div>
 					</div>
 
-					{/* Title */}
-					<h3 className="text-xl font-bold tracking-tight text-primary transition-colors duration-200 group-hover:text-[var(--badge-red-text,#ef4444)]">
-						{cert.title}
-					</h3>
-
 					{/* Summary */}
-					<p className="mt-3 line-clamp-3 text-xs leading-relaxed text-primary/65">
+					<p className="text-sm leading-relaxed text-primary/65">
 						{cert.summary}
 					</p>
 				</div>
@@ -485,7 +390,6 @@ function CertificateCard({
 
 // Main certificates page
 function Certificates() {
-	const [activeCategory, setActiveCategory] = useState<CertificateCategory>('all')
 	const [selectedCert, setSelectedCert] = useState<Certificate | null>(null)
 
 	// Lock body scroll when lightbox is open
@@ -500,13 +404,6 @@ function Certificates() {
 		}
 	}, [selectedCert])
 
-	// Filter logic
-	const filteredCertificates = useMemo(() => {
-		return CERTIFICATES.filter(
-			(cert) => activeCategory === 'all' || cert.category === activeCategory
-		)
-	}, [activeCategory])
-
 	const openModal = useCallback((cert: Certificate) => {
 		setSelectedCert(cert)
 	}, [])
@@ -520,69 +417,22 @@ function Certificates() {
 			{/* Page Header */}
 			<header className="space-y-5">
 				<p className="text-xs uppercase tracking-[0.4em] text-primary/40">
-					Credentials &amp; Honors
+					Credentials &amp; Badges
 				</p>
 				<h1 className="text-3xl font-semibold tracking-tight text-primary sm:text-4xl lg:text-5xl">
 					Certifications &amp; Milestones
 				</h1>
-				<div className="space-y-2">
-					<p className="max-w-2xl text-base leading-relaxed text-primary/60 sm:text-lg">
-						Courses, specializations, and certificates across frontend, backend, cloud, and core CS.
-					</p>
-					<p className="text-xs text-primary/55">
-						Sample records shown while real credential links are being added.
-					</p>
-				</div>
+				<p className="max-w-2xl text-base leading-relaxed text-primary/60 sm:text-lg">
+					Verified digital badges and certificates issued through IBM SkillsBuild and Credly.
+				</p>
 			</header>
 
-			{/* Category Filter */}
-			<section>
-				<div className="flex flex-wrap gap-2">
-					{CATEGORY_TABS.map((tab) => {
-						const Icon = tab.icon
-						const isActive = activeCategory === tab.key
-						return (
-							<button
-								key={tab.key}
-								type="button"
-								onClick={() => setActiveCategory(tab.key)}
-								className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all duration-200 ${
-									isActive
-										? 'border border-primary bg-primary text-surface'
-										: 'border border-primary/10 bg-primary/5 text-primary/60 hover:border-primary/20 hover:bg-primary/10 hover:text-primary'
-								}`}
-							>
-								<Icon className={`h-3.5 w-3.5 ${isActive ? 'text-surface' : 'text-primary/40'}`} />
-								<span>{tab.label}</span>
-							</button>
-						)
-					})}
-				</div>
-			</section>
-
 			{/* Certificates Grid */}
-			{filteredCertificates.length > 0 ? (
-				<div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-					{filteredCertificates.map((cert) => (
-						<CertificateCard key={cert.id} cert={cert} onSelect={openModal} />
-					))}
-				</div>
-			) : (
-				<div className="flex flex-col items-center justify-center rounded-3xl border border-primary/10 bg-primary/[0.02] py-20 text-center">
-					<Award className="h-12 w-12 text-primary/20" />
-					<h3 className="mt-4 text-lg font-semibold text-primary">No certificates found</h3>
-					<p className="mt-1 text-sm text-primary/50">
-						No certifications matched your filter.
-					</p>
-					<button
-						type="button"
-						onClick={() => setActiveCategory('all')}
-						className="mt-6 rounded-full border border-primary/20 bg-primary/10 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-primary/70 transition hover:bg-primary/20 hover:text-primary"
-					>
-						Reset filters
-					</button>
-				</div>
-			)}
+			<div className="grid gap-6 md:grid-cols-2">
+				{CERTIFICATES.map((cert) => (
+					<CertificateCard key={cert.id} cert={cert} onSelect={openModal} />
+				))}
+			</div>
 
 			{/* Lightbox Modal */}
 			<AnimatePresence>
