@@ -1,0 +1,40 @@
+MIT License (with Attribution Requirement)
+
+Copyright (c) 2026 ComplexMaJa (MaJa.dev)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+1. Notice Preservation
+   The above copyright notice and this permission notice shall be included in
+   all copies or substantial portions of the Software.
+
+2. Mandatory Attribution (Repository & Website)
+   If you copy, fork, modify, or deploy this project (or a substantial portion
+   of it), you must explicitly state in BOTH places below that your project is
+   forked from or based on this project:
+     - On your repository (e.g. in the README or project description): include
+       a clear notice and link to https://github.com/ComplexMaJa/3DPortofolio
+     - On your deployed website (e.g. in the footer or an About/Credits page):
+       include a visible notice and link to https://maja.web.id (and/or
+       https://github.com/ComplexMaJa/3DPortofolio)
+
+   Example credit:
+     "Forked from MaJa.dev (https://maja.web.id) — https://github.com/ComplexMaJa/3DPortofolio"
+
+3. Personal Content
+   This license applies only to the source code of this project. Personal
+   assets, certificates, badges, branding, and personal information remain the
+   property of ComplexMaJa (MaJa.dev) and may not be reused as your own.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

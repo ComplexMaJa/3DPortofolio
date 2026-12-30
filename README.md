@@ -8,7 +8,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-96.9%25-3178C6?style=flat-square&logo=typescript)
 ![React](https://img.shields.io/badge/React%2019-61DAFB?style=flat-square&logo=react)
 ![Vite](https://img.shields.io/badge/Vite%207-646CFF?style=flat-square&logo=vite)
-![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT%20%2B%20Attribution-blue?style=flat-square)
 
 > ✨ A stunning, high-performance 3D portfolio built with **React**, **TypeScript**, and **Vite**.
 
@@ -137,6 +137,22 @@ I welcome contributions! Here's how to get started:
 
 ---
 
+## 📄 License & Attribution
+
+Licensed under a **modified MIT License with mandatory attribution** — see [LICENSE](./LICENSE).
+
+You are free to copy, fork, and modify the source code, **as long as you explicitly credit both places**:
+
+1. **Your repository** (e.g. `README.md`): state that it is forked from [`ComplexMaJa/3DPortofolio`](https://github.com/ComplexMaJa/3DPortofolio).
+2. **Your deployed website** (e.g. footer or credits section): display a visible link stating it is forked from [`maja.web.id`](https://maja.web.id).
+
+```markdown
+Forked from [MaJa.dev](https://maja.web.id) ([ComplexMaJa/3DPortofolio](https://github.com/ComplexMaJa/3DPortofolio))
+```
+
+Personal assets, certificates, and branding are excluded from reuse.
+
+---
 
 ## 🌟 Show Your Support
 
